@@ -1,0 +1,259 @@
+Q1. Create an Android Application that Demonstrate Switch and Toggle Button. [10 Marks] 
+Q2. Create a fragment that has its own UI and enable your activities to communicate with 
+fragments. [20 Marks] 
+OR 
+Q2. Demonstrate Array Adapter using List View to display list of fruits. 
+
+
+
+
+Answers:
+
+
+1.MainActivity.java
+
+
+package com.example.switchtoggle;
+
+import android.os.Bundle;
+import android.widget.Switch;
+import android.widget.ToggleButton;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+    Switch mySwitch;
+    ToggleButton myToggle;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        mySwitch = findViewById(R.id.mySwitch);
+        myToggle = findViewById(R.id.myToggle);
+
+        mySwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isChecked)
+                Toast.makeText(MainActivity.this, "Switch ON", Toast.LENGTH_SHORT).show();
+            else
+                Toast.makeText(MainActivity.this, "Switch OFF", Toast.LENGTH_SHORT).show();
+        });
+
+        myToggle.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isChecked)
+                Toast.makeText(MainActivity.this, "Toggle ON", Toast.LENGTH_SHORT).show();
+            else
+                Toast.makeText(MainActivity.this, "Toggle OFF", Toast.LENGTH_SHORT).show();
+        });
+    }
+}
+
+
+
+activity_main.xml
+
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:gravity="center"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <Switch
+        android:id="@+id/mySwitch"
+        android:text="Switch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+
+    <ToggleButton
+        android:id="@+id/myToggle"
+        android:textOn="ON"
+        android:textOff="OFF"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+
+
+
+2.MainActivity.java
+
+
+package com.example.fragmentdemo;
+
+import android.os.Bundle;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity implements MyFragment.FragmentListener {
+    TextView txtMessage;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        txtMessage = findViewById(R.id.txtMessage);
+
+        // Load fragment
+        getSupportFragmentManager().beginTransaction()
+                .replace(R.id.fragmentContainer, new MyFragment())
+                .commit();
+    }
+
+    @Override
+    public void onFragmentMessage(String msg) {
+        txtMessage.setText("Message from Fragment: " + msg);
+    }
+}
+
+
+
+
+
+MyFragment.java
+
+
+package com.example.fragmentdemo;
+
+import android.content.Context;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import androidx.fragment.app.Fragment;
+
+public class MyFragment extends Fragment {
+    FragmentListener listener;
+
+    public interface FragmentListener {
+        void onFragmentMessage(String msg);
+    }
+
+    @Override
+    public void onAttach(Context context) {
+        super.onAttach(context);
+        if (context instanceof FragmentListener) {
+            listener = (FragmentListener) context;
+        }
+    }
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_layout, container, false);
+        Button btnSend = view.findViewById(R.id.btnSend);
+        btnSend.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onFragmentMessage("Hello Activity!");
+            }
+        });
+        return view;
+    }
+}
+
+
+
+
+activity_main.xml
+
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <FrameLayout
+        android:id="@+id/fragmentContainer"
+        android:layout_width="match_parent"
+        android:layout_height="200dp"/>
+
+    <TextView
+        android:id="@+id/txtMessage"
+        android:textSize="18sp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+
+
+
+
+fragment_layout.xml
+
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:gravity="center"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <Button
+        android:id="@+id/btnSend"
+        android:text="Send Message to Activity"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+
+
+
+
+
+OR 
+
+2.MainActivity.java
+
+
+
+package com.example.listviewdemo;
+
+import android.os.Bundle;
+import android.widget.ArrayAdapter;
+import android.widget.ListView;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+    String[] fruits = {"Apple", "Banana", "Mango", "Orange", "Grapes"};
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        ListView listView = findViewById(R.id.listView);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_list_item_1, fruits);
+        listView.setAdapter(adapter);
+
+        listView.setOnItemClickListener((parent, view, position, id) ->
+                Toast.makeText(MainActivity.this,
+                        "Selected: " + fruits[position], Toast.LENGTH_SHORT).show());
+    }
+}
+
+
+
+
+
+
+activity_main.xml
+
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ListView
+        android:id="@+id/listView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+</LinearLayout>
+
+
+

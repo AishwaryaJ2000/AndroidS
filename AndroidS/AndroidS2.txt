@@ -1,0 +1,298 @@
+Q1. Create a Simple Application, which reads a positive number from the user and display its 
+factorial value in another activity. [10 Marks] 
+Q2. Create an Android application that plays an audio(song) in the background. Audio will not be 
+stopped even if you switch to another activity. To stop the audio, you need to stop the service.
+ [20 Marks] 
+OR 
+Q2. Create an Android Application to display satellite view of current location using Google Map
+
+
+
+
+
+Answer:
+
+1.MainActivity.java
+
+package com.example.factorialapp;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText etNumber;
+    Button btnCalculate;
+    TextView tvResult;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        etNumber = findViewById(R.id.etNumber);
+        btnCalculate = findViewById(R.id.btnCalculate);
+        tvResult = findViewById(R.id.tvResult);
+
+        btnCalculate.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                String input = etNumber.getText().toString();
+
+                if (!input.isEmpty()) {
+                    int num = Integer.parseInt(input);
+                    long fact = 1;
+
+                    for (int i = 1; i <= num; i++) {
+                        fact *= i;
+                    }
+
+                    tvResult.setText("Factorial: " + fact);
+                } else {
+                    tvResult.setText("Enter a number");
+                }
+            }
+        });
+    }
+}
+
+
+
+
+activity_main.xml
+
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:gravity="center"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <EditText
+        android:id="@+id/etNumber"
+        android:hint="Enter Number"
+        android:inputType="number"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <Button
+        android:id="@+id/btnCalculate"
+        android:text="Calculate Factorial"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"/>
+
+    <TextView
+        android:id="@+id/tvResult"
+        android:textSize="18sp"
+        android:layout_marginTop="20dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+
+
+
+
+
+2.Step1:
+
+Put .mp3 file in: res/raw/music.mp3
+
+Step2:
+
+MainActivity.java
+
+
+package com.example.audioservice;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    Button btnStart, btnStop;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        btnStart = findViewById(R.id.btnStart);
+        btnStop = findViewById(R.id.btnStop);
+
+        btnStart.setOnClickListener(v -> {
+            startService(new Intent(this, MusicService.class));
+        });
+
+        btnStop.setOnClickListener(v -> {
+            stopService(new Intent(this, MusicService.class));
+        });
+    }
+}
+
+
+
+
+MusicService.java
+
+
+package com.example.audioservice;
+
+import android.app.Service;
+import android.content.Intent;
+import android.media.MediaPlayer;
+import android.os.IBinder;
+
+public class MusicService extends Service {
+
+    MediaPlayer player;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        player = MediaPlayer.create(this, R.raw.music);
+        player.setLooping(true);
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        player.start();
+        return START_STICKY;
+    }
+
+    @Override
+    public void onDestroy() {
+        player.stop();
+        player.release();
+        super.onDestroy();
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+}
+
+
+
+
+activity_main.xml
+
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <Button
+        android:id="@+id/btnStart"
+        android:text="Start Music"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+
+    <Button
+        android:id="@+id/btnStop"
+        android:text="Stop Music"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"/>
+</LinearLayout>
+
+
+
+
+
+AndroidManifest.xml (IMPORTANT)
+<service android:name=".MusicService"/>
+
+
+
+
+
+
+
+
+OR 2.OR Q2: Google Map Satellite View + Current Location
+
+
+Add Dependency (build.gradle)
+
+implementation 'com.google.android.gms:play-services-maps:18.1.0'
+implementation 'com.google.android.gms:play-services-location:21.0.1'
+
+
+
+
+AndroidManifest.xml
+
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+
+<meta-data
+    android:name="com.google.android.geo.API_KEY"
+    android:value="YOUR_API_KEY"/>
+
+
+
+
+MainActivity.java
+
+package com.example.googlemap;
+
+import android.os.Bundle;
+import androidx.fragment.app.FragmentActivity;
+import com.google.android.gms.maps.*;
+import com.google.android.gms.maps.model.*;
+
+public class MainActivity extends FragmentActivity implements OnMapReadyCallback {
+
+    GoogleMap mMap;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        SupportMapFragment mapFragment =
+                (SupportMapFragment) getSupportFragmentManager()
+                        .findFragmentById(R.id.map);
+
+        mapFragment.getMapAsync(this);
+    }
+
+    @Override
+    public void onMapReady(GoogleMap googleMap) {
+        mMap = googleMap;
+
+        LatLng location = new LatLng(18.5204, 73.8567); // Pune
+
+        mMap.setMapType(GoogleMap.MAP_TYPE_SATELLITE);
+        mMap.addMarker(new MarkerOptions().position(location).title("Current Location"));
+        mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(location, 15));
+    }
+}
+
+
+
+activity_main.xml
+
+
+
+<fragment xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/map"
+    android:name="com.google.android.gms.maps.SupportMapFragment"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"/>
+

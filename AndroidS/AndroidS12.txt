@@ -1,0 +1,271 @@
+Q1.Create a Simple Application Which Send ―Hi‖ message from one activity to another with help 
+of Button (Use Intent). [10 Marks] 
+Q2. Create a custom "Contact" layout to hold multiple pieces of information, including: 
+Photo, Name, Contact Number, E-mail id. [20 Marks] 
+OR 
+Q.2 Create an application to demonstrate date and time picker. 
+
+
+
+
+
+Answers:
+
+
+
+1.MainActivity.java
+
+
+package com.example.intentdemo;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        Button btnSend = findViewById(R.id.btnSend);
+        btnSend.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, SecondActivity.class);
+            intent.putExtra("msg", "Hii");
+            startActivity(intent);
+        });
+    }
+}
+
+
+
+
+SecondActivity.java
+
+
+package com.example.intentdemo;
+
+import android.os.Bundle;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class SecondActivity extends AppCompatActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_second);
+
+        TextView txtMsg = findViewById(R.id.txtMsg);
+        String message = getIntent().getStringExtra("msg");
+        txtMsg.setText(message);
+    }
+}
+
+
+
+
+activity_main.xml
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:gravity="center"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <Button
+        android:id="@+id/btnSend"
+        android:text="Send Message"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+
+
+activity_second.xml
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:gravity="center"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <TextView
+        android:id="@+id/txtMsg"
+        android:textSize="20sp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+
+
+
+
+
+
+2.activity_main.xml
+
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:padding="16dp"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/imgPhoto"
+        android:src="@mipmap/ic_launcher"
+        android:layout_width="100dp"
+        android:layout_height="100dp"/>
+
+    <TextView
+        android:id="@+id/txtName"
+        android:text="Name: John Doe"
+        android:textSize="18sp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <TextView
+        android:id="@+id/txtNumber"
+        android:text="Phone: 9876543210"
+        android:textSize="18sp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <TextView
+        android:id="@+id/txtEmail"
+        android:text="Email: john@example.com"
+        android:textSize="18sp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+
+MainActivity.java
+
+
+package com.example.contactlayout;
+
+import android.os.Bundle;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        // Static layout shows contact info
+    }
+}
+
+
+
+
+
+
+OR
+
+2.MainActivity.java
+
+
+package com.example.datetimepicker;
+
+import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+import java.util.Calendar;
+
+public class MainActivity extends AppCompatActivity {
+    TextView txtResult;
+    Button btnDate, btnTime;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        txtResult = findViewById(R.id.txtResult);
+        btnDate = findViewById(R.id.btnDate);
+        btnTime = findViewById(R.id.btnTime);
+
+        btnDate.setOnClickListener(v -> {
+            Calendar c = Calendar.getInstance();
+            DatePickerDialog dp = new DatePickerDialog(MainActivity.this,
+                    (view, year, month, day) ->
+                            txtResult.setText("Selected Date: " + day + "/" + (month+1) + "/" + year),
+                    c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
+            dp.show();
+        });
+
+        btnTime.setOnClickListener(v -> {
+            Calendar c = Calendar.getInstance();
+            TimePickerDialog tp = new TimePickerDialog(MainActivity.this,
+                    (view, hour, minute) ->
+                            txtResult.setText("Selected Time: " + hour + ":" + minute),
+                    c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), true);
+            tp.show();
+        });
+    }
+}
+
+
+
+
+
+activity_main.xml
+
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:gravity="center"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <Button
+        android:id="@+id/btnDate"
+        android:text="Pick Date"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+
+    <Button
+        android:id="@+id/btnTime"
+        android:text="Pick Time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+
+    <TextView
+        android:id="@+id/txtResult"
+        android:textSize="18sp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

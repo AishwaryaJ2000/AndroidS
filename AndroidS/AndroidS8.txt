@@ -1,0 +1,340 @@
+Q1. Create an Android App with Login Screen. On successful login, gives message go to next 
+Activity (Without Using Database& use Table Layout). [10 Marks] 
+Q2. Create an android application to demonstrate how to use a service to download a file from the Internet on click of Download Button. Once done, the service notifies the activity via a broadcast receiver that the download is complete. [20 Marks] 
+OR 
+Q2. Create application to send email with attachment. 
+
+
+
+
+
+
+Answers:
+
+
+1.MainActivity.java
+
+
+
+package com.example.logindemo;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+    EditText edtUser, edtPass;
+    Button btnLogin;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        edtUser = findViewById(R.id.edtUser);
+        edtPass = findViewById(R.id.edtPass);
+        btnLogin = findViewById(R.id.btnLogin);
+
+        btnLogin.setOnClickListener(v -> {
+            String user = edtUser.getText().toString();
+            String pass = edtPass.getText().toString();
+
+            if(user.equals("admin") && pass.equals("1234")) {
+                Toast.makeText(MainActivity.this, "Login Successful!", Toast.LENGTH_SHORT).show();
+                startActivity(new Intent(MainActivity.this, SecondActivity.class));
+            } else {
+                Toast.makeText(MainActivity.this, "Invalid Credentials", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+}
+
+
+
+
+SecondActivity.java
+
+
+package com.example.logindemo;
+
+import android.os.Bundle;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class SecondActivity extends AppCompatActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_second);
+
+        TextView txt = findViewById(R.id.txtWelcome);
+        txt.setText("Welcome to Next Activity!");
+    }
+}
+
+
+
+
+activity_main.xml (TableLayout)
+
+
+<TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:stretchColumns="1"
+    android:padding="16dp">
+
+    <TableRow>
+        <EditText
+            android:id="@+id/edtUser"
+            android:hint="Username"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+    </TableRow>
+
+    <TableRow>
+        <EditText
+            android:id="@+id/edtPass"
+            android:hint="Password"
+            android:inputType="textPassword"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+    </TableRow>
+
+    <TableRow>
+        <Button
+            android:id="@+id/btnLogin"
+            android:text="Login"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"/>
+    </TableRow>
+</TableLayout>
+
+
+
+
+
+activity_second.xml
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:gravity="center"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <TextView
+        android:id="@+id/txtWelcome"
+        android:textSize="20sp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+
+
+
+
+2.AndroidManifest.xml
+
+
+<uses-permission android:name="android.permission.INTERNET"/>
+
+
+
+DownloadService.java
+
+
+
+package com.example.downloadservice;
+
+import android.app.IntentService;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Environment;
+import java.io.BufferedInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.URL;
+import java.net.URLConnection;
+
+public class DownloadService extends IntentService {
+    public static final String ACTION_COMPLETE = "com.example.downloadservice.COMPLETE";
+
+    public DownloadService() {
+        super("DownloadService");
+    }
+
+    @Override
+    protected void onHandleIntent(Intent intent) {
+        try {
+            String fileUrl = intent.getStringExtra("url");
+            URL url = new URL(fileUrl);
+            URLConnection connection = url.openConnection();
+            connection.connect();
+
+            InputStream input = new BufferedInputStream(url.openStream());
+            FileOutputStream output = new FileOutputStream(
+                    Environment.getExternalStorageDirectory() + "/downloadedfile.txt");
+
+            byte data[] = new byte[1024];
+            int count;
+            while ((count = input.read(data)) != -1) {
+                output.write(data, 0, count);
+            }
+
+            output.flush();
+            output.close();
+            input.close();
+
+            Intent broadcastIntent = new Intent(ACTION_COMPLETE);
+            sendBroadcast(broadcastIntent);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+
+
+
+
+
+MainActivity.java
+
+
+package com.example.downloadservice;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+    BroadcastReceiver receiver;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        Button btnDownload = findViewById(R.id.btnDownload);
+        btnDownload.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, DownloadService.class);
+            intent.putExtra("url", "https://example.com/file.txt");
+            startService(intent);
+        });
+
+        receiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                Toast.makeText(context, "Download Complete!", Toast.LENGTH_SHORT).show();
+            }
+        };
+        registerReceiver(receiver, new IntentFilter(DownloadService.ACTION_COMPLETE));
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        unregisterReceiver(receiver);
+    }
+}
+
+
+
+
+
+activity_main.xml
+
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:gravity="center"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <Button
+        android:id="@+id/btnDownload"
+        android:text="Download File"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+
+
+
+
+OR 
+
+2.AndroidManifest.xml
+
+
+<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+
+
+
+
+
+MainActivity.java
+
+
+package com.example.emaildemo;
+
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.widget.Button;
+import androidx.appcompat.app.AppCompatActivity;
+import java.io.File;
+
+public class MainActivity extends AppCompatActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        Button btnEmail = findViewById(R.id.btnEmail);
+        btnEmail.setOnClickListener(v -> {
+            Intent emailIntent = new Intent(Intent.ACTION_SEND);
+            emailIntent.setType("application/octet-stream");
+            emailIntent.putExtra(Intent.EXTRA_EMAIL, new String[]{"test@example.com"});
+            emailIntent.putExtra(Intent.EXTRA_SUBJECT, "Test Email");
+            emailIntent.putExtra(Intent.EXTRA_TEXT, "Please find the attachment.");
+
+            File file = new File(getExternalFilesDir(null), "sample.txt");
+            Uri uri = Uri.fromFile(file);
+            emailIntent.putExtra(Intent.EXTRA_STREAM, uri);
+
+            startActivity(Intent.createChooser(emailIntent, "Send email..."));
+        });
+    }
+}
+
+
+
+
+
+activity_main.xml
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:gravity="center"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <Button
+        android:id="@+id/btnEmail"
+        android:text="Send Email"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+
+

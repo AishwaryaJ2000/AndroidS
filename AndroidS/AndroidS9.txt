@@ -1,0 +1,381 @@
+Q1. Write an Android application to accept two numbers from the user, and display them, but reject input if both numbers are greater than 10 and asks for two new numbers. [10 Marks] 
+Q2. Write a program to find the specific location of an Android device and display details of the place like Address line,city with Geocoding. 
+[20 Marks] 
+OR 
+Q2. Create table Company (id, name, address, phno). Create Application for Performing the following operation on the table. 
+a) Insert New Company details. 
+b) Show All Company details
+
+
+
+
+
+
+Answers:
+
+1.MainActivity.java
+
+
+package com.example.numbercheck;
+
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+    EditText edtNum1, edtNum2;
+    Button btnCheck;
+    TextView txtResult;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        edtNum1 = findViewById(R.id.edtNum1);
+        edtNum2 = findViewById(R.id.edtNum2);
+        btnCheck = findViewById(R.id.btnCheck);
+        txtResult = findViewById(R.id.txtResult);
+
+        btnCheck.setOnClickListener(v -> {
+            try {
+                int n1 = Integer.parseInt(edtNum1.getText().toString());
+                int n2 = Integer.parseInt(edtNum2.getText().toString());
+
+                if (n1 > 10 && n2 > 10) {
+                    Toast.makeText(MainActivity.this,
+                            "Both numbers > 10. Please enter new numbers.",
+                            Toast.LENGTH_SHORT).show();
+                    edtNum1.setText("");
+                    edtNum2.setText("");
+                    txtResult.setText("");
+                } else {
+                    txtResult.setText("Number 1: " + n1 + "\nNumber 2: " + n2);
+                }
+            } catch (NumberFormatException e) {
+                Toast.makeText(MainActivity.this,
+                        "Enter valid numbers!", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+}
+
+
+
+activity_main.xml
+
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:padding="16dp"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <EditText
+        android:id="@+id/edtNum1"
+        android:hint="Enter first number"
+        android:inputType="number"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <EditText
+        android:id="@+id/edtNum2"
+        android:hint="Enter second number"
+        android:inputType="number"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <Button
+        android:id="@+id/btnCheck"
+        android:text="Check Numbers"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <TextView
+        android:id="@+id/txtResult"
+        android:textSize="18sp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+
+
+
+
+2.AndroidManifest.xml
+
+
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+<uses-permission android:name="android.permission.INTERNET"/>
+
+
+
+MainActivity.java
+
+
+package com.example.geocodingdemo;
+
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.location.Address;
+import android.location.Geocoder;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import java.io.IOException;
+import java.util.List;
+import java.util.Locale;
+
+public class MainActivity extends AppCompatActivity {
+    LocationManager locationManager;
+    TextView txtLocation;
+    Button btnGetLocation;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        txtLocation = findViewById(R.id.txtLocation);
+        btnGetLocation = findViewById(R.id.btnGetLocation);
+
+        locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
+
+        btnGetLocation.setOnClickListener(v -> {
+            if (ActivityCompat.checkSelfPermission(this,
+                    Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this,
+                        new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, 1);
+                return;
+            }
+
+            locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER,
+                    0, 0, new LocationListener() {
+                        @Override
+                        public void onLocationChanged(Location location) {
+                            double lat = location.getLatitude();
+                            double lon = location.getLongitude();
+
+                            Geocoder geocoder = new Geocoder(MainActivity.this, Locale.getDefault());
+                            try {
+                                List<Address> addresses = geocoder.getFromLocation(lat, lon, 1);
+                                if (addresses != null && !addresses.isEmpty()) {
+                                    Address address = addresses.get(0);
+                                    String addr = address.getAddressLine(0);
+                                    String city = address.getLocality();
+                                    txtLocation.setText("Latitude: " + lat +
+                                            "\nLongitude: " + lon +
+                                            "\nAddress: " + addr +
+                                            "\nCity: " + city);
+                                }
+                            } catch (IOException e) {
+                                e.printStackTrace();
+                            }
+                            locationManager.removeUpdates(this);
+                        }
+                    });
+        });
+    }
+}
+
+
+
+
+
+activity_main.xml
+
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:gravity="center"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <Button
+        android:id="@+id/btnGetLocation"
+        android:text="Get Location"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+
+    <TextView
+        android:id="@+id/txtLocation"
+        android:textSize="16sp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+
+
+
+
+OR 
+
+2.DBHelper.java
+
+
+
+
+package com.example.companydb;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+
+public class DBHelper extends SQLiteOpenHelper {
+    public DBHelper(Context context) {
+        super(context, "company.db", null, 1);
+    }
+
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE Company(" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT," +
+                "name TEXT," +
+                "address TEXT," +
+                "phno TEXT)");
+    }
+
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        db.execSQL("DROP TABLE IF EXISTS Company");
+        onCreate(db);
+    }
+
+    public void insertCompany(String name, String address, String phno) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("name", name);
+        cv.put("address", address);
+        cv.put("phno", phno);
+        db.insert("Company", null, cv);
+    }
+
+    public Cursor getAllCompanies() {
+        SQLiteDatabase db = getReadableDatabase();
+        return db.rawQuery("SELECT * FROM Company", null);
+    }
+}
+
+
+
+
+
+MainActivity.java
+
+
+package com.example.companydb;
+
+import android.database.Cursor;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+    DBHelper dbHelper;
+    EditText edtName, edtAddress, edtPhno;
+    TextView txtResult;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        dbHelper = new DBHelper(this);
+
+        edtName = findViewById(R.id.edtName);
+        edtAddress = findViewById(R.id.edtAddress);
+        edtPhno = findViewById(R.id.edtPhno);
+        txtResult = findViewById(R.id.txtResult);
+
+        Button btnInsert = findViewById(R.id.btnInsert);
+        Button btnShow = findViewById(R.id.btnShow);
+
+        btnInsert.setOnClickListener(v -> {
+            dbHelper.insertCompany(
+                    edtName.getText().toString(),
+                    edtAddress.getText().toString(),
+                    edtPhno.getText().toString());
+            txtResult.setText("Company Added!");
+        });
+
+        btnShow.setOnClickListener(v -> {
+            Cursor c = dbHelper.getAllCompanies();
+            StringBuilder sb = new StringBuilder();
+            while (c.moveToNext()) {
+                sb.append("ID: ").append(c.getInt(0))
+                        .append(", Name: ").append(c.getString(1))
+                        .append(", Address: ").append(c.getString(2))
+                        .append(", Phone: ").append(c.getString(3))
+                        .append("\n");
+            }
+            txtResult.setText(sb.toString());
+        });
+    }
+}
+
+
+
+
+
+
+
+activity_main.xml
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:padding="16dp"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <EditText
+        android:id="@+id/edtName"
+        android:hint="Enter Company Name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <EditText
+        android:id="@+id/edtAddress"
+        android:hint="Enter Company Address"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <EditText
+        android:id="@+id/edtPhno"
+        android:hint="Enter Phone Number"
+        android:inputType="phone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <Button
+        android:id="@+id/btnInsert"
+        android:text="Insert Company"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <Button
+        android:id="@+id/btnShow"
+        android:text="Show Companies"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <TextView
+        android:id="@+id/txtResult"
+        android:textSize="16sp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+

@@ -1,0 +1,277 @@
+Q1. Create an Android Application that will change color of the College Name on click of Push 
+Button and change the font size, font style of text view using xml. [10 Marks] 
+Q2. Create an Android Application to find the factorial of a number and Display the Result on 
+Alert Box. [20 Marks] 
+OR 
+Q2. Create an Android App, it reads the Students Details (Name, Surname, Class, Gender, 
+Hobbies, Marks) and display the all information in another activity in table format on click of 
+Submit button. [20 Marks]
+
+
+
+
+
+Answers:
+
+1.activity_main.xml
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TextView
+        android:id="@+id/tvCollege"
+        android:text="Savitribai Phule Pune University"
+        android:textSize="20sp"
+        android:textStyle="normal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+
+    <Button
+        android:id="@+id/btnChange"
+        android:text="Change Style"
+        android:layout_marginTop="20dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+
+MainActivity.java
+
+
+package com.example.textstyleapp;
+
+import android.graphics.Color;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    TextView tv;
+    Button btn;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        tv = findViewById(R.id.tvCollege);
+        btn = findViewById(R.id.btnChange);
+
+        btn.setOnClickListener(v -> {
+            tv.setTextColor(Color.RED);
+            tv.setTextSize(28);
+            tv.setTypeface(null, android.graphics.Typeface.BOLD_ITALIC);
+        });
+    }
+}
+
+
+
+
+2.activity_main.xml
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:gravity="center"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <EditText
+        android:id="@+id/etNumber"
+        android:hint="Enter Number"
+        android:inputType="number"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <Button
+        android:id="@+id/btnFind"
+        android:text="Find Factorial"
+        android:layout_marginTop="10dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+
+MainActivity.java
+
+package com.example.factorialalert;
+
+import android.app.AlertDialog;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText et;
+    Button btn;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        et = findViewById(R.id.etNumber);
+        btn = findViewById(R.id.btnFind);
+
+        btn.setOnClickListener(v -> {
+            String input = et.getText().toString();
+
+            if (!input.isEmpty()) {
+                int num = Integer.parseInt(input);
+                long fact = 1;
+
+                for (int i = 1; i <= num; i++) {
+                    fact *= i;
+                }
+
+                new AlertDialog.Builder(this)
+                        .setTitle("Result")
+                        .setMessage("Factorial = " + fact)
+                        .setPositiveButton("OK", null)
+                        .show();
+            }
+        });
+    }
+}
+
+
+
+
+
+OR 2.
+
+activity_main.xml (Input Form)
+
+
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+<LinearLayout
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <EditText android:id="@+id/etName" android:hint="Name"/>
+    <EditText android:id="@+id/etSurname" android:hint="Surname"/>
+    <EditText android:id="@+id/etClass" android:hint="Class"/>
+    <EditText android:id="@+id/etMarks" android:hint="Marks" android:inputType="number"/>
+
+    <Button
+        android:id="@+id/btnSubmit"
+        android:text="Submit"/>
+</LinearLayout>
+</ScrollView>
+
+
+
+
+MainActivity.java
+
+
+
+package com.example.studentapp;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.*;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText name, surname, sclass, marks;
+    Button submit;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        name = findViewById(R.id.etName);
+        surname = findViewById(R.id.etSurname);
+        sclass = findViewById(R.id.etClass);
+        marks = findViewById(R.id.etMarks);
+        submit = findViewById(R.id.btnSubmit);
+
+        submit.setOnClickListener(v -> {
+            Intent i = new Intent(MainActivity.this, DisplayActivity.class);
+            i.putExtra("name", name.getText().toString());
+            i.putExtra("surname", surname.getText().toString());
+            i.putExtra("class", sclass.getText().toString());
+            i.putExtra("marks", marks.getText().toString());
+            startActivity(i);
+        });
+    }
+}
+
+
+
+
+DisplayActivity.java
+
+
+package com.example.studentapp;
+
+import android.os.Bundle;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class DisplayActivity extends AppCompatActivity {
+
+    TextView tv;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_display);
+
+        tv = findViewById(R.id.tvData);
+
+        String data =
+                "Name: " + getIntent().getStringExtra("name") + "\n" +
+                "Surname: " + getIntent().getStringExtra("surname") + "\n" +
+                "Class: " + getIntent().getStringExtra("class") + "\n" +
+                "Marks: " + getIntent().getStringExtra("marks");
+
+        tv.setText(data);
+    }
+}
+
+
+
+
+
+
+activity_display.xml (Table Format)
+
+
+<TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:padding="20dp"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TableRow>
+        <TextView android:text="Name:"/>
+        <TextView android:id="@+id/tvData"/>
+    </TableRow>
+</TableLayout>
+
+
+
+
+AndroidManifest.xml (IMPORTANT)
+
+<activity android:name=".DisplayActivity"/>
+

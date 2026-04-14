@@ -1,0 +1,447 @@
+Q1. Create a Simple Application, that performs Arithmetic Operations. (Use constraint 
+layout) [10 Marks] 
+Q2. Create an Android Application that sends the Notification on click of the button and 
+displays the notification message on the second activity. [20 Marks] 
+OR 
+Q2. Create an android Application for performing the following operation on the table 
+Customer (id, name, address, phno). (use SQLite database) 
+ 
+i) Insert New Customer Details. 
+ 
+ii) Show All the Customer Details on Toast Message.
+
+
+
+
+
+
+Answers:
+
+1.activity_main.xml
+
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout 
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <EditText
+        android:id="@+id/et1"
+        android:hint="Number 1"
+        android:inputType="number"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <EditText
+        android:id="@+id/et2"
+        android:hint="Number 2"
+        android:inputType="number"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/et1"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <Button
+        android:id="@+id/btnAdd"
+        android:text="Add"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/et2"
+        app:layout_constraintStart_toStartOf="parent"/>
+
+    <Button
+        android:id="@+id/btnSub"
+        android:text="Subtract"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/et2"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <Button
+        android:id="@+id/btnMul"
+        android:text="Multiply"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/btnAdd"
+        app:layout_constraintStart_toStartOf="parent"/>
+
+    <Button
+        android:id="@+id/btnDiv"
+        android:text="Divide"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/btnSub"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <TextView
+        android:id="@+id/tvResult"
+        android:text="Result"
+        android:textSize="20sp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/btnMul"
+        app:layout_constraintStart_toStartOf="parent"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
+
+
+MainActivity.java
+
+
+
+package com.example.arithmeticapp;
+
+import android.os.Bundle;
+import android.widget.*;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText et1, et2;
+    TextView tv;
+    Button add, sub, mul, div;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        et1 = findViewById(R.id.et1);
+        et2 = findViewById(R.id.et2);
+        tv = findViewById(R.id.tvResult);
+
+        add = findViewById(R.id.btnAdd);
+        sub = findViewById(R.id.btnSub);
+        mul = findViewById(R.id.btnMul);
+        div = findViewById(R.id.btnDiv);
+
+        add.setOnClickListener(v -> calculate("+"));
+        sub.setOnClickListener(v -> calculate("-"));
+        mul.setOnClickListener(v -> calculate("*"));
+        div.setOnClickListener(v -> calculate("/"));
+    }
+
+    private void calculate(String op) {
+        String s1 = et1.getText().toString();
+        String s2 = et2.getText().toString();
+
+        if (s1.isEmpty() || s2.isEmpty()) {
+            tv.setText("Enter values");
+            return;
+        }
+
+        double a = Double.parseDouble(s1);
+        double b = Double.parseDouble(s2);
+        double result = 0;
+
+        switch (op) {
+            case "+": result = a + b; break;
+            case "-": result = a - b; break;
+            case "*": result = a * b; break;
+            case "/":
+                if (b != 0) result = a / b;
+                else {
+                    tv.setText("Cannot divide by zero");
+                    return;
+                }
+                break;
+        }
+
+        tv.setText("Result: " + result);
+    }
+}
+
+
+
+
+
+
+
+
+
+2.MainActivity.java
+
+
+
+package com.example.notificationapp;
+
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Intent;
+import android.os.Build;
+import android.os.Bundle;
+import android.widget.Button;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.NotificationCompat;
+
+public class MainActivity extends AppCompatActivity {
+
+    String CHANNEL_ID = "my_channel";
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        Button btn = findViewById(R.id.btnNotify);
+
+        createChannel();
+
+        btn.setOnClickListener(v -> {
+            Intent intent = new Intent(this, SecondActivity.class);
+            intent.putExtra("msg", "Hello from Notification");
+
+            PendingIntent pi = PendingIntent.getActivity(
+                    this, 0, intent, PendingIntent.FLAG_IMMUTABLE
+            );
+
+            NotificationCompat.Builder builder =
+                    new NotificationCompat.Builder(this, CHANNEL_ID)
+                            .setSmallIcon(android.R.drawable.ic_dialog_info)
+                            .setContentTitle("Notification")
+                            .setContentText("Click to open")
+                            .setContentIntent(pi)
+                            .setAutoCancel(true);
+
+            NotificationManager nm =
+                    (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+
+            nm.notify(1, builder.build());
+        });
+    }
+
+    private void createChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel =
+                    new NotificationChannel(CHANNEL_ID, "MyChannel",
+                            NotificationManager.IMPORTANCE_DEFAULT);
+
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            nm.createNotificationChannel(channel);
+        }
+    }
+}
+
+
+
+
+
+SecondActivity.java
+
+
+
+package com.example.notificationapp;
+
+import android.os.Bundle;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class SecondActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_second);
+
+        TextView tv = findViewById(R.id.tvMsg);
+        String msg = getIntent().getStringExtra("msg");
+        tv.setText(msg);
+    }
+}
+
+
+
+
+
+activity_main.xml
+
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:gravity="center"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <Button
+        android:id="@+id/btnNotify"
+        android:text="Send Notification"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+
+
+activity_second.xml
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:gravity="center"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TextView
+        android:id="@+id/tvMsg"
+        android:textSize="20sp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+
+
+
+AndroidManifest.xml
+
+<activity android:name=".SecondActivity"/>
+
+
+
+
+
+OR 
+
+2.DBHelper.java
+
+
+package com.example.sqliteapp;
+
+import android.content.*;
+import android.database.Cursor;
+import android.database.sqlite.*;
+
+public class DBHelper extends SQLiteOpenHelper {
+
+    public DBHelper(Context context) {
+        super(context, "CustomerDB", null, 1);
+    }
+
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE customer(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, phone TEXT)");
+    }
+
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldV, int newV) {
+        db.execSQL("DROP TABLE IF EXISTS customer");
+        onCreate(db);
+    }
+
+    public void insert(String name, String phone) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("name", name);
+        cv.put("phone", phone);
+        db.insert("customer", null, cv);
+    }
+
+    public String getAll() {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM customer", null);
+
+        StringBuilder data = new StringBuilder();
+
+        while (c.moveToNext()) {
+            data.append("ID: ").append(c.getInt(0))
+                .append(" Name: ").append(c.getString(1))
+                .append(" Phone: ").append(c.getString(2)).append("\n");
+        }
+        c.close();
+        return data.toString();
+    }
+}
+
+
+
+
+
+MainActivity.java
+
+
+
+package com.example.sqliteapp;
+
+import android.os.Bundle;
+import android.widget.*;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText name, phone;
+    Button insert, show;
+    DBHelper db;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        name = findViewById(R.id.etName);
+        phone = findViewById(R.id.etPhone);
+        insert = findViewById(R.id.btnInsert);
+        show = findViewById(R.id.btnShow);
+
+        db = new DBHelper(this);
+
+        insert.setOnClickListener(v -> {
+            db.insert(name.getText().toString(), phone.getText().toString());
+            Toast.makeText(this, "Inserted", Toast.LENGTH_SHORT).show();
+        });
+
+        show.setOnClickListener(v -> {
+            Toast.makeText(this, db.getAll(), Toast.LENGTH_LONG).show();
+        });
+    }
+}
+
+
+
+activity_main.xml
+
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <EditText
+        android:id="@+id/etName"
+        android:hint="Enter Name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <EditText
+        android:id="@+id/etPhone"
+        android:hint="Enter Phone"
+        android:inputType="phone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <Button
+        android:id="@+id/btnInsert"
+        android:text="Insert"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+
+    <Button
+        android:id="@+id/btnShow"
+        android:text="Show All"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+
+
+

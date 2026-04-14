@@ -1,0 +1,382 @@
+Q1. Design following-add a border to an Android Layout. [10 Marks] 
+Q2. Create simple application with Login Screen. On successful login, gives message go to next Activity (Without Using Database). [20 Marks] 
+OR 
+Q2. Create First Activity to accept information like Employee First Name, Middle Name, Last Name,Salary, Address, Email ID and display all information on Second Activity when user click on Submit button.
+
+
+
+
+
+Answers:
+
+
+1.Step 1
+You can add a border using a shape drawable and set it as the background of your layout.
+
+res/drawable/border.xml
+
+
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#FFFFFF"/>
+    <stroke android:width="3dp" android:color="#000000"/>
+    <padding android:left="5dp" android:top="5dp"
+        android:right="5dp" android:bottom="5dp"/>
+</shape>
+
+
+
+
+
+activity_main.xml
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:gravity="center"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/border">
+
+    <TextView
+        android:text="Hello World"
+        android:textSize="20sp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+
+
+
+
+
+2.MainActivity.java
+
+
+package com.example.loginapp;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+    EditText edtEmail, edtPassword;
+    Button btnLogin;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        edtEmail = findViewById(R.id.edtEmail);
+        edtPassword = findViewById(R.id.edtPassword);
+        btnLogin = findViewById(R.id.btnLogin);
+
+        btnLogin.setOnClickListener(v -> {
+            String email = edtEmail.getText().toString();
+            String pass = edtPassword.getText().toString();
+
+            if(email.equals("admin@gmail.com") && pass.equals("1234")) {
+                Toast.makeText(MainActivity.this, "Login Successful!", Toast.LENGTH_SHORT).show();
+                startActivity(new Intent(MainActivity.this, SecondActivity.class));
+            } else {
+                Toast.makeText(MainActivity.this, "Invalid Credentials", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+}
+
+
+
+
+
+SecondActivity.java
+
+
+package com.example.loginapp;
+
+import android.os.Bundle;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class SecondActivity extends AppCompatActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_second);
+
+        TextView txtWelcome = findViewById(R.id.txtWelcome);
+        txtWelcome.setText("Welcome to Next Activity!");
+    }
+}
+
+
+
+
+
+activity_main.xml
+
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:padding="16dp"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <EditText
+        android:id="@+id/edtEmail"
+        android:hint="Email"
+        android:inputType="textEmailAddress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <EditText
+        android:id="@+id/edtPassword"
+        android:hint="Password"
+        android:inputType="textPassword"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <Button
+        android:id="@+id/btnLogin"
+        android:text="Login"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+
+
+
+activity_second.xml
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:gravity="center"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <TextView
+        android:id="@+id/txtWelcome"
+        android:textSize="20sp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+
+
+
+
+
+OR
+
+2.MainActivity.java
+
+
+package com.example.employeeinfo;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+    EditText edtFName, edtMName, edtLName, edtSalary, edtAddress, edtEmail;
+    Button btnSubmit;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        edtFName = findViewById(R.id.edtFName);
+        edtMName = findViewById(R.id.edtMName);
+        edtLName = findViewById(R.id.edtLName);
+        edtSalary = findViewById(R.id.edtSalary);
+        edtAddress = findViewById(R.id.edtAddress);
+        edtEmail = findViewById(R.id.edtEmail);
+        btnSubmit = findViewById(R.id.btnSubmit);
+
+        btnSubmit.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, SecondActivity.class);
+            intent.putExtra("fname", edtFName.getText().toString());
+            intent.putExtra("mname", edtMName.getText().toString());
+            intent.putExtra("lname", edtLName.getText().toString());
+            intent.putExtra("salary", edtSalary.getText().toString());
+            intent.putExtra("address", edtAddress.getText().toString());
+            intent.putExtra("email", edtEmail.getText().toString());
+            startActivity(intent);
+        });
+    }
+}
+
+
+
+
+
+
+SecondActivity.java
+
+
+package com.example.employeeinfo;
+
+import android.os.Bundle;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class SecondActivity extends AppCompatActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_second);
+
+        TextView txtInfo = findViewById(R.id.txtInfo);
+
+        String info = "First Name: " + getIntent().getStringExtra("fname") +
+                "\nMiddle Name: " + getIntent().getStringExtra("mname") +
+                "\nLast Name: " + getIntent().getStringExtra("lname") +
+                "\nSalary: " + getIntent().getStringExtra("salary") +
+                "\nAddress: " + getIntent().getStringExtra("address") +
+                "\nEmail: " + getIntent().getStringExtra("email");
+
+        txtInfo.setText(info);
+    }
+}
+
+
+
+
+
+activity_main.xml
+
+
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <LinearLayout android:orientation="vertical" android:padding="16dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content">
+
+        <EditText android:id="@+id/edtFName" android:hint="First Name"
+            android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <EditText android:id="@+id/edtMName" android:hint="Middle Name"
+            android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <EditText android:id="@+id/edtLName" android:hint="Last Name"
+            android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <EditText android:id="@+id/edtSalary" android:hint="Salary"
+            android:inputType="number"
+            android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <EditText android:id="@+id/edtAddress" android:hint="Address"
+            android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <EditText android:id="@+id/edtEmail" android:hint="Email ID"
+            android:inputType="textEmailAddress"
+            android:layout_width="match_parent" android:layout_height="wrap_content"/>
+
+        <Button android:id="@+id/btnSubmit" android:text="Submit"
+            android:layout_width="match_parent" android:layout_height="wrap_content"/>
+    </LinearLayout>
+</ScrollView>
+
+
+
+
+
+
+
+activity_second.xml
+
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:padding="16dp"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <TextView
+        android:id="@+id/txtInfo"
+        android:textSize="16sp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,337 @@
+Q1. Create a Simple Application Which Send ―Hello! message from one activity to another with help of Button (Use Intent). [10 Marks] 
+Q2. Create an Android Application that Demonstrates ListView and Onclick of List Display the 
+Toast. [20 Marks] 
+OR 
+Q2. Create an Android application to perform following operations on table Student (Sid ,Sname ,phno). Use autoincrement for Sid and Perform following Operations. 
+ 
+a) Add Student and display its information. 
+b) Delete Student [20 Marks] 
+ 
+
+
+
+
+Answers:
+
+1.MainActivity.java
+
+
+package com.example.intentdemo;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        Button btnSend = findViewById(R.id.btnSend);
+        btnSend.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(MainActivity.this, SecondActivity.class);
+                intent.putExtra("message", "Hello!");
+                startActivity(intent);
+            }
+        });
+    }
+}
+
+
+
+SecondActivity.java
+
+
+
+package com.example.intentdemo;
+
+import android.os.Bundle;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class SecondActivity extends AppCompatActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_second);
+
+        TextView txtMessage = findViewById(R.id.txtMessage);
+        String message = getIntent().getStringExtra("message");
+        txtMessage.setText(message);
+    }
+}
+
+
+
+
+
+activity_main.xml
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:gravity="center">
+
+    <Button
+        android:id="@+id/btnSend"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Send Message"/>
+</LinearLayout>
+
+
+
+
+activity_second.xml
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:gravity="center">
+
+    <TextView
+        android:id="@+id/txtMessage"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="20sp"/>
+</LinearLayout>
+
+
+
+
+
+2.MainActivity.java
+
+
+package com.example.listviewdemo;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.ListView;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+    String[] items = {"Apple", "Banana", "Mango", "Orange", "Grapes"};
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        ListView listView = findViewById(R.id.listView);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_list_item_1, items);
+        listView.setAdapter(adapter);
+
+        listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                Toast.makeText(MainActivity.this,
+                        "Clicked: " + items[position], Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+}
+
+
+
+
+
+
+activity_main.xml
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ListView
+        android:id="@+id/listView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+</LinearLayout>
+
+
+
+
+
+
+OR
+
+2.DBHelper.java
+
+
+package com.example.studentdb;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+
+public class DBHelper extends SQLiteOpenHelper {
+    private static final String DB_NAME = "student.db";
+    private static final int DB_VERSION = 1;
+
+    public DBHelper(Context context) {
+        super(context, DB_NAME, null, DB_VERSION);
+    }
+
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE Student(" +
+                "Sid INTEGER PRIMARY KEY AUTOINCREMENT," +
+                "Sname TEXT," +
+                "phno TEXT)");
+    }
+
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        db.execSQL("DROP TABLE IF EXISTS Student");
+        onCreate(db);
+    }
+
+    public long addStudent(String name, String phno) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("Sname", name);
+        cv.put("phno", phno);
+        return db.insert("Student", null, cv);
+    }
+
+    public int deleteStudent(int sid) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        return db.delete("Student", "Sid=?", new String[]{String.valueOf(sid)});
+    }
+
+    public Cursor getAllStudents() {
+        SQLiteDatabase db = this.getReadableDatabase();
+        return db.rawQuery("SELECT * FROM Student", null);
+    }
+}
+
+
+
+
+
+
+MainActivity.java
+
+
+package com.example.studentdb;
+
+import android.database.Cursor;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+    DBHelper dbHelper;
+    EditText edtName, edtPhno, edtSid;
+    TextView txtResult;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        dbHelper = new DBHelper(this);
+
+        edtName = findViewById(R.id.edtName);
+        edtPhno = findViewById(R.id.edtPhno);
+        edtSid = findViewById(R.id.edtSid);
+        txtResult = findViewById(R.id.txtResult);
+
+        Button btnAdd = findViewById(R.id.btnAdd);
+        Button btnDelete = findViewById(R.id.btnDelete);
+        Button btnShow = findViewById(R.id.btnShow);
+
+        btnAdd.setOnClickListener(v -> {
+            dbHelper.addStudent(edtName.getText().toString(), edtPhno.getText().toString());
+            txtResult.setText("Student Added!");
+        });
+
+        btnDelete.setOnClickListener(v -> {
+            int sid = Integer.parseInt(edtSid.getText().toString());
+            dbHelper.deleteStudent(sid);
+            txtResult.setText("Student Deleted!");
+        });
+
+        btnShow.setOnClickListener(v -> {
+            Cursor c = dbHelper.getAllStudents();
+            StringBuilder sb = new StringBuilder();
+            while (c.moveToNext()) {
+                sb.append("ID: ").append(c.getInt(0))
+                        .append(", Name: ").append(c.getString(1))
+                        .append(", Phone: ").append(c.getString(2))
+                        .append("\n");
+            }
+            txtResult.setText(sb.toString());
+        });
+    }
+}
+
+
+
+
+
+
+
+activity_main.xml
+
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:padding="16dp">
+
+    <EditText android:id="@+id/edtName"
+        android:hint="Enter Name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <EditText android:id="@+id/edtPhno"
+        android:hint="Enter Phone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <EditText android:id="@+id/edtSid"
+        android:hint="Enter Student ID (for delete)"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <Button android:id="@+id/btnAdd"
+        android:text="Add Student"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <Button android:id="@+id/btnDelete"
+        android:text="Delete Student"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <Button android:id="@+id/btnShow"
+        android:text="Show Students"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <TextView android:id="@+id/txtResult"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="16sp"/>
+</LinearLayout>
+
+
+
+
+
+
